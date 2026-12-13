@@ -1,0 +1,107 @@
+# Changelog
+
+## 1.0.15
+
+- Fixed: Disconnecting from EMCP Cloud left the site under Account, Connected Sites, where it still counted toward the plan's site limit. Disconnect now removes it there too.
+- Fixed: A host malware scanner could stop the plugin from loading ([#216](https://github.com/msrbuilds/elementor-mcp/issues/216)). The security scanner's rule file has to describe malware, so some host scanners (for example Imunify360) delete, empty or rewrite it, and the plugin then failed on every admin page and REST request and could not be activated. Now scan-security runs its other checks and reports the malware check unavailable, an admin notice names the file to add to the scanner's ignore list, and every other tool keeps working.
+- Fixed: AI clients could not sign in on hosts that answer /.well-known/ requests themselves, such as SiteGround ([#1](https://github.com/msrbuilds/emcp-lite/issues/1)). The Connection screen's discovery check now offers "Create discovery files", which writes the two sign-in documents as plain files where clients look for them. EMCP never overwrites a file it did not write, keeps its files up to date when the site address changes, removes them when permalinks are set to Plain or the plugin is uninstalled, and refuses sites in a subfolder of their domain.
+- Fixed: AI clients could not sign in while a security plugin limited the REST API to logged-in users. EMCP now lets through only its own public sign-in routes for requests without credentials, and the MCP route only for a valid EMCP access token. This overrides a "REST API for logged-in users only" setting for AI clients that hold a valid EMCP token; the token still grants nothing more. The filter emcp_tools_oauth_rest_exemption turns it off.
+- Fixed: An AI client could be told its registration worked when it had not been saved. Registration now reads the new client back and answers with an error if it is missing. The Connection screen lists the last sign-in events under Connected apps, with a short client code and never a token.
+- Fixed: Saving a large Elementor page could run out of memory, because WordPress loaded a copy of the page from every revision while saving. A save also no longer reports failure when the page was stored but its History record could not be written.
+- Fixed: The WP Mail SMTP, LiteSpeed Cache, Wordfence, Custom Post Type UI, Pods and Redirection tools stopped at the next minor release of their plugin. They now accept the tested version and any later release in the same major series.
+- Security: Read tools check access to each post. Tools given a post id checked only that the user could edit posts, so an author could read another user's drafts, private posts and password-protected content; they now follow WordPress's own read rules, and list-posts and list-pages list only posts the user may read.
+- Security: A tool switched off on the Tools screen no longer runs through WordPress's own Abilities REST endpoint.
+- Security: The sign-in consent screen shows where the sign-in goes, warns that the app chose its own name, and warns when the app registered a few minutes earlier.
+- Security: Elementor writes by users without unfiltered_html are filtered the way Elementor filters them. EMCP Lite's direct save path skipped Elementor's own filter, so an editor could store scripts in an HTML widget.
+- Improved: When a tool call is refused, the AI client now sees its error code and short, safe details such as the version to retry with.
+
+## 1.0.14
+
+- New: An optional opt-in the first time an administrator opens EMCP Lite: share a few site details with EMCP and get product news by email after confirming. Skip is always one click, and Data sharing shows the state and turns sharing off at any time.
+- New: When you deactivate EMCP Lite you can tell us why in a short popup, or skip it. The reason goes through your own site, never from your browser.
+
+## 1.0.13
+
+- Changed: The Black Friday notice now sits inside the EMCP Lite Dashboard, below its top bar, instead of above the admin screen.
+- Fixed: The announcement bar at the top of EMCP Lite screens stacks on phones instead of squeezing its text and overlapping its button.
+
+## 1.0.12
+
+- Fixed: Activating EMCP Lite no longer breaks every request on sites where another plugin builds REST URLs while options are saved (seen with Lumios Agent Markdown Mirror and pretty permalinks). Module defaults are now saved on init instead of plugins_loaded.
+- New: A Black Friday sale notice on EMCP Lite's own screens, with 40% off EMCP Pro until December 1, 2026. It shows only on EMCP Lite pages, makes no remote requests, and once dismissed it stays gone.
+
+## 1.0.11
+
+- Fixed: Backslashes in custom field values, ACF values and Slim SEO and Visibility fields are kept when they are saved. Before, Windows paths, regular expressions and escaped quotes lost their backslashes.
+- Fixed: Undoing the trash of a post puts it back with the status it had. Before, it came back as a draft.
+- Fixed: Undoing the deletion of a post no longer leaves duplicate custom fields when a plugin writes them while the post is restored.
+
+## 1.0.10
+
+- Fixed: Sites connected to the EMCP Cloud Gateway could lose the connection when a token renewal took longer than the Gateway waited. The previous refresh token now keeps working until the new one is used.
+
+## 1.0.9
+
+- Fixed: get-element-settings, get-post and other tools sent an empty list where their output schema declares an object, so MCP clients that check the schema rejected the answer.
+- Fixed: update-global-typography added a duplicate global for a system typography id. System ids are now refused with a pointer to the right tool, and custom ids update in place.
+- Fixed: Post Title, Post Excerpt and other Elementor Pro theme widgets added with add-pro-widget or build-page showed placeholder text. They now get the same default dynamic tag the editor gives them.
+- Fixed: Atomic paragraphs, headings and buttons written to Elementor 4.3 or later stored their text in the old format. They now use the format each Elementor version expects.
+- Fixed: The WordPress admin menu collapsed every time an EMCP screen opened. It now follows WordPress's own setting.
+
+## 1.0.8
+
+- Fixed: **Claude could not connect on sites where another plugin answers the shared OAuth discovery address** (reported in a support ticket; the same cause as earlier Tropk and SiteGround reports). Claude signed in with the other plugin, so EMCP rejected its tokens and the MCP Log showed every request failing with "Sorry, you are not allowed to do that." EMCP's OAuth issuer is now its own REST address (`/wp-json/emcp-tools/oauth/v1`), so clients look for its settings at addresses only EMCP answers. Sites with plain permalinks keep the old address. Existing connections keep working; a client that failed this way needs to be removed and added again.
+- Fixed: **Atomic paragraphs, headings and buttons removed inline HTML** (#180). They now keep the inline tags Elementor accepts for each element and remove everything else, including scripts and event attributes.
+- Fixed: **The `query` tool refused a SELECT that used `REPLACE()` or `INSERT()`** (#181). The string functions are now allowed when followed by an opening parenthesis; `REPLACE INTO` and `INSERT INTO` are still refused.
+
+## 1.0.7
+
+- Fix quiet sites needing a reconnect in wp-admin: Gateway credentials keep their full life when they rotate, live credentials already cut short get it back once, and a daily background check renews a Cloud connection that has not renewed for a week. A site that already lapsed needs one last reconnect. The check runs on WP-Cron, so a site with no visits at all can still lapse.
+- Fix Disconnect, Gateway off and Re-issue on the Connection screen failing with an expired-link error.
+- Fix OAuth sign-in on every subsite of a subdirectory multisite.
+- Make Compact tool mode report which tools only read.
+- List each EMCP Pro builder's tested version on the Page Builders screen as a minimum, because later versions are supported too.
+
+## 1.0.6
+
+- Fix every wp-admin page failing for users who are not administrators when another plugin adds a menu item with no capability (EMCP Tools issue #174).
+- Fix pulling settings from EMCP Cloud: explain why a pull failed (for example, nothing pushed yet), report how many settings it applied, keep tools that newer versions switch off switched off.
+- Make the cloud-config-sync MCP tool apply pulled settings and push this site's own settings.
+- Correct the ChatGPT App connection steps to match the app's Plugins flow.
+
+## 1.0.5
+
+- Add native integrations for LiteSpeed Cache, Redirection, WP Mail SMTP, Custom Post Type UI, Wordfence and Pods. Wordfence is read-only; LiteSpeed invalidation requires a supported server.
+- Keep new write tools disabled until explicitly enabled, with capability checks, confirmation, native storage verification and conflict-aware History recovery.
+- Preserve quoted CPT UI labels and descriptions, verify Pods writes after native hooks, and prevent conflicting SMTP plugins or uncertain receipts from causing accidental mail-test replay.
+
+## 1.0.4
+
+- Use the official MCP Adapter plugin from WordPress.org instead of a bundled copy, with a one-click install and activation notice.
+- Use the EMCP Lite name throughout the dashboard, notices, messages and Claude Desktop bundle.
+- First release on WordPress.org.
+
+## 1.0.3
+
+- Remove site-settings writes: Lite reads site settings but never changes them, including through History undo.
+- Verify the OAuth consent nonce before reading any submitted field, and use standard nonce checks for downloads.
+- Update enshrined/svg-sanitize to 1.0.0 and the WordPress MCP adapter to 0.7.1.
+- Avoid WordPress debug notices on sites without Elementor.
+
+## 1.0.2
+
+* Security: remove arbitrary SQL reads from Lite to prevent credential-bearing database values being exposed. Structured content queries and database schema inspection remain available.
+
+- Revalidate OAuth consent scope and PKCE, reject malformed request types, and limit OAuth authentication to the MCP route.
+- Escape dashboard, consent and Themer output at rendering boundaries; protect inline data and stylesheet output.
+- Return log exports through WordPress JSON responses while retaining CSV formula protection.
+- Resolve configured content directories and REST paths, and read Spectra defaults from its verified local directory.
+- Preserve WordPress error reporting and exclude dependency development directories from release packages.
+
+## 1.0.1
+
+Addresses the WordPress.org review: removes remote plugin, theme and user administration and arbitrary code insertion; limits settings writes; scopes notices to EMCP screens; uses WordPress asset APIs; validates authentication inputs; escapes dynamic callbacks; updates bundled dependencies and service disclosures. Preserves the dashboard, content and design tools, and optional Cloud/Gateway connections.
+
+## 1.0.0
+
+Initial WordPress.org edition based on EMCP Free 3.19.0. Preserves the dashboard, content tools, Elementor and Gutenberg editing, History, and ordinary Themer templates. Removes licensing, external updates, executable code tools, sandbox deployment, and remote marketplace installation. Cloud and Gateway are optional connections.
