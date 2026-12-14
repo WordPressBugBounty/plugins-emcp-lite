@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.0.16
+
+- Fixed: Every EMCP Lite admin screen showed "This screen didn't load" on WordPress 7.2. WordPress 7.2's HTML filter removes a <noscript> notice and everything after it, which took out the place the screen draws into. The notice is now printed outside the filter.
+- New: Other plugins' MCP tools on EMCP's connection ([#224](https://github.com/msrbuilds/elementor-mcp/issues/224)). Plugins such as FluentCart, FluentCRM and WooCommerce register abilities and mark them for MCP clients. With "Include other plugins' MCP tools" switched on under EMCP Lite, Tools, those abilities join EMCP's MCP server, in both tool modes, so one connection reaches them. Each runs with its plugin's own permission checks, and single ones can be switched off on the Plugins tab. Off by default. Elementor's own abilities are left to Elementor's MCP server.
+- Improved: Other plugins' REST requests no longer load EMCP's tools. Every `/wp-json/` request (Elementor, core, any plugin) loaded EMCP's tool code and registered all of its abilities. The Elementor editor sends about 30 of them when it opens, and on shared hosting that could hit the host's process limit (HTTP 508). Now only EMCP's own routes, the MCP routes, the Abilities API and batch requests load them, and EMCP's MCP server is created only for MCP requests. A plugin that runs EMCP's abilities from its own REST route can return true from the `emcp_tools_rest_needs_abilities` filter.
+- Improved: EMCP Cloud shows the site's current name. Cloud kept the title a site had when it connected, so a site renamed later kept its old name in the dashboard and the Gateway. The plugin now reports the WordPress site title once a day and a minute after it changes, only when Cloud does not have it yet.
+- Improved: Fewer object cache writes per web request when History reads its state options (contributed by Ben van Klinken in [#222](https://github.com/msrbuilds/elementor-mcp/pull/222)). Long-running WP-CLI MCP servers still clear WordPress's whole list of missing options.
+- Fixed: The read-only query timeout no longer logs an "Unknown system variable" database error on MySQL, which error trackers such as Sentry reported (contributed by Ben van Klinken in [#221](https://github.com/msrbuilds/elementor-mcp/pull/221)).
+- Security: Every tool now checks access to the post or term it names. Read-only tools need read access and every other tool edit access, including ids passed inside a tool's `arguments`. A negative `post_id` no longer slips past the read check added in 1.0.15.
+- Security: Switching EMCP off now also stops WordPress's own Abilities route (`/wp-json/wp-abilities/v1/abilities/emcp-tools/.../run`), which still ran EMCP's tools for anyone holding an administrator application password. Tools that ship switched off are now switched off on the first request after an install or update, not on the first admin page load.
+- Security: Set Post Terms, Create Post and Update Post need permission to assign terms in the taxonomy, and to create a new term in a hierarchical taxonomy such as categories, as WordPress itself requires.
+- Security: Export Content needs edit access to each page it exports (all pages: permission to edit other users' pages and posts), lists only pages you can edit, and its folder gets files that stop Apache and IIS serving it.
+- Security: Search Content no longer shows pages or templates you cannot read, Get Theme Template and Get Media check read access, and the OAuth challenge and host check match the MCP route without regard to case.
+
 ## 1.0.15
 
 - Fixed: Disconnecting from EMCP Cloud left the site under Account, Connected Sites, where it still counted toward the plan's site limit. Disconnect now removes it there too.

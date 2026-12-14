@@ -42,8 +42,8 @@ final class EMCP_Tools_Admin_Frame {
 	/**
 	 * Announcements for the promo bar, in display order.
 	 *
-	 * During the Black Friday sale a sale slide leads and replaces the Pro and
-	 * lifetime deal slides, unless the user dismissed the sale notice.
+	 * During the Black Friday sale a sale slide leads and replaces the Pro
+	 * slide, unless the user dismissed the sale notice.
 	 *
 	 * @param int|null $now            Unix time; defaults to now.
 	 * @param bool     $sale_dismissed The user dismissed the sale notice.
@@ -84,15 +84,6 @@ final class EMCP_Tools_Admin_Frame {
 				'title' => __( 'Upgrade to EMCP Pro.', 'emcp-lite' ),
 				'text'  => __( 'Unlock AI Chat, the Widget and Block Builder, Templates, Skills and scheduled backups.', 'emcp-lite' ),
 				'cta'   => __( 'Upgrade to Pro', 'emcp-lite' ),
-				'url'   => $upgrade,
-			);
-			$list[]  = array(
-				'key'   => 'ltd',
-				'badge' => __( 'Limited', 'emcp-lite' ),
-				'icon'  => 'sparkles',
-				'title' => __( 'Lifetime deal ends soon.', 'emcp-lite' ),
-				'text'  => __( 'Pay once and own EMCP Pro forever. This lifetime deal is going away for good.', 'emcp-lite' ),
-				'cta'   => __( 'Get the LTD', 'emcp-lite' ),
 				'url'   => $upgrade,
 			);
 		}
@@ -319,6 +310,10 @@ final class EMCP_Tools_Admin_Frame {
 
 	/**
 	 * The React mount point with its server-rendered fallback (spec 5.2 layer 1).
+	 * It goes through wp_kses(), so it holds no <noscript>: WordPress 7.2's kses
+	 * drops that element and everything after it, which removed the mount point
+	 * and left every screen on "This screen didn't load". The shell prints the
+	 * no-JavaScript notice itself.
 	 *
 	 * @param string $screen_id Screen id.
 	 */
@@ -334,7 +329,6 @@ final class EMCP_Tools_Admin_Frame {
 			. '<button type="button" class="eui-btn eui-btn--primary eui-btn--md" data-emcp-reload>' . esc_html__( 'Reload', 'emcp-lite' ) . '</button>'
 			. '<button type="button" class="eui-btn eui-btn--secondary eui-btn--md" data-emcp-copy>' . esc_html__( 'Copy details', 'emcp-lite' ) . '</button>'
 			. '</div></div>'
-			. '<noscript><div class="eui-notice eui-notice--warning">' . esc_html__( 'This screen needs JavaScript. Turn it on in your browser and reload.', 'emcp-lite' ) . '</div></noscript>'
 			. '</div><div data-emcp-root></div></div>';
 	}
 
