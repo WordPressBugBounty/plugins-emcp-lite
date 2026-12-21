@@ -4,7 +4,7 @@ Tags: mcp, mcp-server, wordpress-mcp, claude, elementor
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.0.20
+Stable tag: 1.0.21
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -45,7 +45,7 @@ Turn modules on or off on the Modules screen. All of these are included in EMCP 
 
 = Tools and abilities =
 
-EMCP Lite registers 165 tools as WordPress abilities through the Abilities API, and also exposes three read-only WordPress core abilities (site, user and environment info). Tools for Elementor, block plugins, themes and integrations appear only when that product is active, and a few Elementor widget and template tools also need Elementor Pro. Browse every tool in the [EMCP tool catalog](https://emcptools.com/tools/), which also lists tools from other EMCP editions.
+EMCP Lite registers 185 tools as WordPress abilities through the Abilities API, and also exposes three read-only WordPress core abilities (site, user and environment info). Tools for Elementor, block plugins, themes and integrations appear only when that product is active, and a few Elementor widget and template tools also need Elementor Pro. Browse every tool in the [EMCP tool catalog](https://emcptools.com/tools/), which also lists tools from other EMCP editions.
 
 **WordPress (37 tools)**
 
@@ -69,29 +69,35 @@ EMCP Lite registers 165 tools as WordPress abilities through the Abilities API, 
 * Atomic layout, classes and variables (Elementor 4.0+): 14
 * Atomic widgets (Elementor 4.0+): 10
 
-**Block editor (32 tools)**
+**Block editor (42 tools)**
 
 * Blocks and patterns: 10
 * Spectra: 10
 * Kadence Blocks: 12
+* Blocksy Blocks: 10
 
-**Themes (5 tools)**
+**Themes (7 tools)**
 
 * Active theme: 1
 * Astra: 2
 * Kadence: 2
+* Blocksy: 2
 
-**Plugin integrations (21 tools)**
+**Plugin integrations (29 tools)**
 
 * ACF (Advanced Custom Fields): 2
 * Meta Box: 2
 * Contact Form 7: 2
+* WPForms: 2
 * Slim SEO: 2
 * Visibility: 2
+* Yoast SEO: 2
+* Flamingo: 2
 * Redirection: 2
 * Custom Post Type UI: 2
 * Pods: 2
 * WP Mail SMTP: 2
+* FluentSMTP: 2
 * LiteSpeed Cache: 2
 * Wordfence: 1 (read-only)
 
@@ -271,6 +277,12 @@ Not every change. History shows which entries support undo. An undo can be refus
 
 == Changelog ==
 
+= 1.0.21 =
+
+* New: Blocksy, Yoast SEO, WPForms, Flamingo and FluentSMTP. Read and change Blocksy theme layout settings and add Blocksy's own blocks to pages (choose Blocksy Blocks under Page Builders, needs Blocksy Companion), read and change the SEO title, description and social fields Yoast SEO stores, read WPForms forms and change their email notifications (entries need WPForms Pro), mark Flamingo messages as spam or move them to the trash with undo from History, and read FluentSMTP's status and send one confirmed test email. Each pair of tools appears only while its plugin or theme is active. Their read tools are switched on, the tools that write ship switched off.
+* Changed: Update Post and the block tools refuse the content of pages built with the Enfold theme's layout builder. Enfold shows visitors its own copy of such a page, so the change was reported as done while the page looked the same as before. The call now says so, and nothing is changed. Title, status, terms and other fields work as before.
+* Improved: Get Post and List Posts name the builder of such a page: `builder` is `enfold`.
+
 = 1.0.20 =
 
 * Security: Create Post and Update Post could write protected post fields. A user with the Contributor role could write protected post fields, Elementor's page data included, by disguising the name of a custom field, and so place a script in a draft that runs when an editor opens it. The check now looks at the name that is saved. Names that end up empty, or the same as another name in the call, are refused, and custom fields registered with their own permission rule keep that rule.
@@ -405,6 +417,10 @@ Six native plugin integrations with guarded writes and History recovery.
 * First release on WordPress.org.
 
 == Upgrade Notice ==
+
+= 1.0.21 =
+
+Adds tools for Blocksy, Yoast SEO, WPForms, Flamingo and FluentSMTP. On sites with the Enfold theme, content changes to pages built with its layout builder are refused, because visitors would not see them.
 
 = 1.0.20 =
 
