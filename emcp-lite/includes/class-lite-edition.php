@@ -135,6 +135,143 @@ final class EMCP_Lite_Edition {
 	}
 
 	/**
+	 * Validate an Elementor page before a save: only what differs from the stored page. Custom CSS
+	 * or a script somebody added in Elementor must not block a change of a heading beside it.
+	 *
+	 * @since 1.0.22
+	 * @param array $new    Element tree to store.
+	 * @param mixed $stored Element tree as stored, or not an array.
+	 * @return true|WP_Error
+	 */
+	public static function validate_elements( array $new, $stored ) {
+		$known = array();
+		self::index_elements( is_array( $stored ) ? $stored : array(), $known );
+		return self::changed_elements( $new, $known );
+	}
+
+	private static function index_elements( array $elements, array &$known ): void {
+		foreach ( $elements as $element ) {
+			if ( is_array( $element ) && isset( $element['id'] ) && is_scalar( $element['id'] ) ) {
+				$known[ (string) $element['id'] ] = $element;
+			}
+			if ( is_array( $element ) && is_array( $element['elements'] ?? null ) ) {
+				self::index_elements( $element['elements'], $known );
+			}
+		}
+	}
+
+	/** @return true|WP_Error */
+	private static function changed_elements( array $elements, array &$known ) {
+		foreach ( $elements as $element ) {
+			if ( ! is_array( $element ) ) {
+				$result = self::validate_write( $element );
+			} else {
+				$children = is_array( $element['elements'] ?? null ) ? $element['elements'] : array();
+				if ( $children ) {
+					unset( $element['elements'] );
+				}
+				$id  = is_scalar( $element['id'] ?? null ) ? (string) $element['id'] : '';
+				$old = $known[ $id ] ?? null;
+				unset( $known[ $id ] ); // A second element with this id is a new one.
+				// Another widget type can print the same setting differently, so then everything counts.
+				if ( $old && ( $old['elType'] ?? null ) === ( $element['elType'] ?? null ) && ( $old['widgetType'] ?? null ) === ( $element['widgetType'] ?? null ) ) {
+					if ( is_array( $element['settings'] ?? null ) && is_array( $old['settings'] ?? null ) ) {
+						$element['settings'] = self::changed( $element['settings'], $old['settings'] );
+						unset( $old['settings'] );
+					}
+					$element = self::changed( $element, $old );
+				}
+				$result = self::validate_write( $element );
+				if ( ! is_wp_error( $result ) ) {
+					$result = self::changed_elements( $children, $known );
+				}
+			}
+			if ( is_wp_error( $result ) ) {
+				return $result;
+			}
+		}
+		return true;
+	}
+
+	/** The entries of $new that $old does not hold with the same value. */
+	private static function changed( array $new, array $old ): array {
+		foreach ( $new as $key => $value ) {
+			if ( array_key_exists( $key, $old ) && $old[ $key ] === $value ) {
+				unset( $new[ $key ] );
+			}
+		}
+		return $new;
+	}
+
+	/**
+	 * The same for block content: a block that is stored already is not checked again.
+	 *
+	 * @since 1.0.22
+	 * @param array $new    Parsed blocks to store.
+	 * @param array $stored Parsed blocks as stored.
+	 * @return true|WP_Error
+	 */
+	public static function validate_blocks( array $new, array $stored ) {
+		$known = array();
+		self::index_blocks( $stored, $known );
+		return self::changed_blocks( $new, $known );
+	}
+
+	private static function index_blocks( array $blocks, array &$known ): void {
+		foreach ( $blocks as $block ) {
+			if ( is_array( $block ) ) {
+				$key           = self::block_key( $block );
+				$known[ $key ] = ( $known[ $key ] ?? 0 ) + 1;
+				self::index_blocks( (array) ( $block['innerBlocks'] ?? array() ), $known );
+			}
+		}
+	}
+
+	/** @return true|WP_Error */
+	private static function changed_blocks( array $blocks, array &$known ) {
+		foreach ( $blocks as $block ) {
+			$inner = is_array( $block ) ? (array) ( $block['innerBlocks'] ?? array() ) : array();
+			$key   = is_array( $block ) ? self::block_key( $block ) : '';
+			if ( ! empty( $known[ $key ] ) ) {
+				--$known[ $key ]; // As many copies as are stored.
+			} else {
+				$own = $block;
+				if ( is_array( $own ) ) {
+					unset( $own['innerBlocks'] );
+				}
+				$result = self::validate_write( $own );
+				if ( is_wp_error( $result ) ) {
+					return $result;
+				}
+			}
+			$result = self::changed_blocks( $inner, $known );
+			if ( is_wp_error( $result ) ) {
+				return $result;
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * What a block stores itself: its name, attributes and the markup around its inner blocks, byte
+	 * for byte. Only pieces that are nothing but space are left out; they change with the inner blocks.
+	 */
+	private static function block_key( array $block ): string {
+		$markup = array_filter(
+			(array) ( $block['innerContent'] ?? array() ),
+			static function ( $piece ) {
+				return is_string( $piece ) && '' !== trim( $piece );
+			}
+		);
+		return md5( (string) wp_json_encode( array( $block['blockName'] ?? null, $block['attrs'] ?? array(), array_values( $markup ) ) ) );
+	}
+
+	/** Whether Lite never writes this document, whatever it holds. */
+	public static function is_code_document( int $post_id ): bool {
+		return in_array( get_post_type( $post_id ), self::CODE_POST_TYPES, true );
+	}
+
+	/**
 	 * The refusal for text a browser would run as code, or null.
 	 *
 	 * @param string $value Text.

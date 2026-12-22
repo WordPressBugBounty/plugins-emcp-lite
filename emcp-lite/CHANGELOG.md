@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.22
+
+- Security: Saved keys are safe on sites without security keys. If `wp-config.php` has no `AUTH_KEY` and `SECURE_AUTH_KEY`, or still WordPress's sample text, EMCP Lite encrypted saved keys (stock images, the EMCP Cloud connection and the data sharing credential) in a way that anyone with a copy of the database could undo. Such a site now gets a random key in the file `wp-content/emcp-key.php`, outside the database, and the saved values are encrypted again the next time an administrator opens wp-admin. Nothing has to be entered again. Sites with their own security keys, which is nearly all, do not change. Back up the file like `wp-config.php`; without it the keys must be entered again.
+- Fixed: Editing pages that already hold custom code. EMCP Lite refused every change to a page when any element on it had Custom CSS or other code added in Elementor or the block editor, even a change of a heading. It now checks only what a change adds or edits. Adding or changing code through EMCP Lite is still not possible. Reported by a customer.
+- Fixed: Find Broken Links reported working links as dead. It only knew single posts and pages, so links to images and other uploads, category and tag pages, archives, author pages and feeds were listed as dead. It now recognises all of these and asks your own site about any address it doesn't know, such as pages another plugin creates. Links it can't settle are listed separately as `unverified` instead of dead. Links that your site already redirects are reported with the address they lead to. Reported by a customer.
+
 ## 1.0.21
 
 - New: Blocksy, Yoast SEO, WPForms, Flamingo and FluentSMTP. Read and change Blocksy theme layout settings and add Blocksy's own blocks to pages (choose Blocksy Blocks under Page Builders, needs Blocksy Companion), read and change the SEO title, description and social fields Yoast SEO stores, read WPForms forms and change their email notifications (entries need WPForms Pro), mark Flamingo messages as spam or move them to the trash with undo from History, and read FluentSMTP's status and send one confirmed test email. Each pair of tools appears only while its plugin or theme is active. Their read tools are switched on, the tools that write ship switched off.
