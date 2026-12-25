@@ -3,7 +3,8 @@
  * Astra framework pack.
  *
  * `astra-read`  : get-settings ({ group?, keys? }) — curated Astra settings + metadata
- * `astra-write` : update-settings ({ values }) — allowlisted writes, skipped[] for the rest
+ * `astra-write` : update-settings ({ values }) — allowlisted writes, skipped[] for the rest,
+ *                 rejected{} for refused ones
  *
  * Registers only when Astra is the active theme. Reads/writes the single
  * `astra-settings` option over a curated allowlist (generic get/update shape,
@@ -48,7 +49,7 @@ class EMCP_Tools_Astra_Integration extends EMCP_Tools_Theme_Integration {
 		// layout
 		'site-content-width' => array( 'type' => 'number', 'label' => 'Site content width (px)','group' => 'layout' ),
 		'site-layout'        => array( 'type' => 'select', 'label' => 'Site layout',            'group' => 'layout' ),
-		// header / footer
+		// Header / footer: Astra reads these only with its old header and footer, see uses_builder().
 		'header-layouts'     => array( 'type' => 'select', 'label' => 'Header layout',          'group' => 'header-footer' ),
 		'footer-adv'         => array( 'type' => 'select', 'label' => 'Advanced footer layout', 'group' => 'header-footer' ),
 		'footer-sml-layout'  => array( 'type' => 'select', 'label' => 'Footer bar layout',      'group' => 'header-footer' ),
@@ -72,13 +73,13 @@ class EMCP_Tools_Astra_Integration extends EMCP_Tools_Theme_Integration {
 				'mode' => 'read',
 				'run'  => array( $this, 'execute_get_settings' ),
 				'perm' => array( $this, 'can_read' ),
-				'desc' => __( 'Read curated Astra settings with value + type/label/group metadata. Optional { group } (colors|typography|layout|header-footer) or { keys: [...] }; no arg returns all.', 'emcp-lite' ),
+				'desc' => __( 'Read curated Astra settings with value + type/label/group metadata. Optional { group } (colors|typography|layout|header-footer) or { keys: [...] }; no arg returns all. Header/footer keys marked in_use: false have no effect on this site.', 'emcp-lite' ),
 			),
 			'update-settings' => array(
 				'mode' => 'write',
 				'run'  => array( $this, 'execute_update_settings' ),
 				'perm' => array( $this, 'can_write' ),
-				'desc' => __( 'Write curated Astra settings ({ values: { key: value } }). Non-allowlisted keys are reported in skipped[].', 'emcp-lite' ),
+				'desc' => __( 'Write curated Astra settings ({ values: { key: value } }). Non-allowlisted keys are reported in skipped[], refused ones in rejected (key => reason). The header-footer keys are refused while Astra\'s Header/Footer Builder is on.', 'emcp-lite' ),
 			),
 		);
 	}
@@ -93,7 +94,9 @@ class EMCP_Tools_Astra_Integration extends EMCP_Tools_Theme_Integration {
 		$option = get_option( self::OPTION, array() );
 		$option = is_array( $option ) ? $option : array();
 
-		$out = array();
+		$builder = self::uses_builder();
+		$unused  = false;
+		$out     = array();
 		foreach ( self::ALLOWLIST as $key => $meta ) {
 			if ( '' !== $group && $meta['group'] !== $group ) {
 				continue;
@@ -107,8 +110,31 @@ class EMCP_Tools_Astra_Integration extends EMCP_Tools_Theme_Integration {
 				'label' => $meta['label'],
 				'group' => $meta['group'],
 			);
+			if ( $builder && 'header-footer' === $meta['group'] ) {
+				$out[ $key ]['in_use'] = false;
+				$unused                = true;
+			}
 		}
-		return array( 'settings' => $out );
+		$result = array( 'settings' => $out );
+		if ( $unused ) {
+			$result['note'] = self::builder_message();
+		}
+		return $result;
+	}
+
+	/**
+	 * Whether Astra builds its header and footer with the Header/Footer Builder.
+	 * It then ignores the header-footer keys here, so writing them would report a
+	 * change nobody can see. Astra versions without the builder have no such class.
+	 */
+	private static function uses_builder(): bool {
+		return is_callable( array( 'Astra_Builder_Helper', 'is_header_footer_builder_active' ) )
+			&& (bool) Astra_Builder_Helper::is_header_footer_builder_active();
+	}
+
+	/** Why a header-footer key is refused, and what to use instead. */
+	private static function builder_message(): string {
+		return __( 'Not used on this site: Astra builds its header and footer with the Header/Footer Builder, which ignores this setting. Change the header and footer in the Customizer, or with Astra\'s own tools (astra-update-header-builder, astra-update-footer-builder; Astra 4.12.6 or later). An administrator gets those tools by turning on "Enable Abilities" and "Enable Edit Abilities" under Astra > Settings > MCP and "Include other plugins\' MCP tools" on EMCP Lite\'s Tools screen.', 'emcp-lite' );
 	}
 
 	/**
@@ -139,15 +165,28 @@ class EMCP_Tools_Astra_Integration extends EMCP_Tools_Theme_Integration {
 		$option = get_option( self::OPTION, array() );
 		$option = is_array( $option ) ? $option : array();
 
-		$updated = array();
-		$skipped = array();
+		$builder  = self::uses_builder();
+		$updated  = array();
+		$skipped  = array();
+		$rejected = array();
 		foreach ( $values as $key => $value ) {
 			$key = (string) $key;
 			if ( ! isset( self::ALLOWLIST[ $key ] ) ) {
 				$skipped[] = $key;
 				continue;
 			}
-			$option[ $key ] = $value;
+			if ( $builder && 'header-footer' === self::ALLOWLIST[ $key ]['group'] ) {
+				$rejected[ $key ] = self::builder_message();
+				continue;
+			}
+			// Astra prints these into its dynamic CSS and this write bypasses its
+			// Customizer sanitizers, so each value is checked here.
+			$clean = $this->sanitize_value( $key, $value );
+			if ( is_wp_error( $clean ) ) {
+				$rejected[ $key ] = $clean->get_error_message();
+				continue;
+			}
+			$option[ $key ] = $clean;
 			$updated[]      = $key;
 		}
 
@@ -157,9 +196,66 @@ class EMCP_Tools_Astra_Integration extends EMCP_Tools_Theme_Integration {
 		}
 
 		return array(
-			'updated' => $updated,
-			'skipped' => $skipped,
+			'updated'  => $updated,
+			'skipped'  => $skipped,
+			'rejected' => $rejected,
 		);
+	}
+
+	/**
+	 * A value as Astra's Customizer would store it, or an error naming why it is
+	 * refused.
+	 *
+	 * @param string $key   Allowlisted key.
+	 * @param mixed  $value Raw value.
+	 * @return mixed|WP_Error
+	 */
+	private function sanitize_value( string $key, $value ) {
+		switch ( self::ALLOWLIST[ $key ]['type'] ) {
+			case 'color':
+				$color = self::css_color( $value );
+				return null === $color ? new WP_Error( 'invalid_color', __( 'Use a hex color, rgb(), rgba(), a palette var such as var(--ast-global-color-0), or "" to reset.', 'emcp-lite' ) ) : $color;
+			case 'string':
+				$family = self::font_family( $value );
+				return null === $family ? new WP_Error( 'invalid_font', __( 'Use a font list such as "\'Inter\', sans-serif" or inherit.', 'emcp-lite' ) ) : $family;
+			case 'number':
+				$number = self::whole_number( $value, 200, 5000 );
+				return null === $number ? new WP_Error( 'invalid_number', __( 'Use a whole number of pixels from 200 to 5000.', 'emcp-lite' ) ) : $number;
+			case 'select':
+				return self::is_choice( $value ) ? $value : new WP_Error( 'invalid_choice', __( 'Use one of Astra\'s layout ids, e.g. header-main-layout-1.', 'emcp-lite' ) );
+			case 'array':
+				return self::responsive_size( $value );
+		}
+		return new WP_Error( 'invalid_value', __( 'This setting cannot be written.', 'emcp-lite' ) );
+	}
+
+	/**
+	 * A responsive font size in Astra's shape: desktop/tablet/mobile numbers (or
+	 * "") and px/em/rem/% units, as Astra's sanitize_responsive_typo() stores it.
+	 *
+	 * @param mixed $value Raw value.
+	 * @return array|WP_Error
+	 */
+	private static function responsive_size( $value ) {
+		if ( ! is_array( $value ) ) {
+			return new WP_Error( 'invalid_size', __( 'Use { desktop, tablet, mobile, desktop-unit, tablet-unit, mobile-unit }.', 'emcp-lite' ) );
+		}
+		$out = array();
+		foreach ( array( 'desktop', 'tablet', 'mobile' ) as $device ) {
+			$size = $value[ $device ] ?? '';
+			if ( '' !== $size && ! ( is_int( $size ) || is_float( $size ) || ( is_string( $size ) && preg_match( '/^\d{1,4}(?:\.\d{1,3})?$/D', $size ) ) ) ) {
+				return new WP_Error( 'invalid_size', __( 'Sizes must be numbers (or "" for none).', 'emcp-lite' ) );
+			}
+			$out[ $device ] = is_string( $size ) && '' !== $size ? 0 + $size : $size;
+		}
+		foreach ( array( 'desktop', 'tablet', 'mobile' ) as $device ) {
+			$unit = $value[ $device . '-unit' ] ?? 'px';
+			if ( ! in_array( $unit, array( '', 'px', 'em', 'rem', '%' ), true ) ) {
+				return new WP_Error( 'invalid_size', __( 'Units must be px, em, rem or %.', 'emcp-lite' ) );
+			}
+			$out[ $device . '-unit' ] = $unit;
+		}
+		return $out;
 	}
 
 	/**

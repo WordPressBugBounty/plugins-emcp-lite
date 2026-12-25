@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.24
+
+- Security: Astra Write and Kadence Write check every value. These themes print their settings into the page's CSS, and the tools stored any text for a colour, font or size, so a value could add its own CSS rules. Values are now checked for each setting, and refused ones come back in `rejected` with the reason. Only connected users who may edit theme options could use the tools.
+- Fixed: Kadence Write now changes the global colour palette. It reported the palette as updated but saved it where Kadence doesn't read it. Send only the palettes you change; the others are kept.
+- Fixed: Astra Write reported header and footer changes nobody could see. Current Astra builds its header and footer with the Header/Footer Builder and ignores the older layout settings `header-layouts`, `footer-adv` and `footer-sml-layout`, but the tool still reported them as updated. It now refuses them on such sites and names what to use instead: the Customizer, or Astra's own tools. Astra Read marks them as not in use. Sites that still use Astra's old header and footer work as before.
+
+## 1.0.23
+
+- Fixed: AI apps got no tools while Mail Mint was active. Mail Mint applies the rules for its own AI tools to every MCP server on the site. It counted all EMCP Lite tools as switched off, so AI apps connected and saw an empty list, and it limited calls to EMCP Lite to 60 a minute. EMCP Lite's server now leaves those rules out. Mail Mint's own MCP servers and tools keep them, and filters you added yourself still work.
+- Improved: Find Broken Links checks links Elementor stores as a post ID. An Elementor link can point at a post by its number instead of an address, and the scan missed it when that post was unpublished or deleted. It now checks Elementor Pro's Internal URL tag, links of atomic elements and the "Existing Page" links of Premium Addons widgets. The result names the element and setting to change.
+
 ## 1.0.22
 
 - Security: Saved keys are safe on sites without security keys. If `wp-config.php` has no `AUTH_KEY` and `SECURE_AUTH_KEY`, or still WordPress's sample text, EMCP Lite encrypted saved keys (stock images, the EMCP Cloud connection and the data sharing credential) in a way that anyone with a copy of the database could undo. Such a site now gets a random key in the file `wp-content/emcp-key.php`, outside the database, and the saved values are encrypted again the next time an administrator opens wp-admin. Nothing has to be entered again. Sites with their own security keys, which is nearly all, do not change. Back up the file like `wp-config.php`; without it the keys must be entered again.
