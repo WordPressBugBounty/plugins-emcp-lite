@@ -40,7 +40,7 @@
                     "::VERSION": "src/AutoloadGenerator.php"
                 }
             },
-            "installation-source": "source",
+            "installation-source": "dist",
             "autoload": {
                 "psr-4": {
                     "Automattic\\Jetpack\\Autoloader\\": "src"
@@ -92,7 +92,7 @@
             },
             "time": "2026-09-01T09:35:47+00:00",
             "type": "library",
-            "installation-source": "source",
+            "installation-source": "dist",
             "autoload": {
                 "psr-4": {
                     "enshrined\\svgSanitize\\": "src"

@@ -6,8 +6,68 @@ $vendorDir = dirname(__DIR__);
 $baseDir   = dirname($vendorDir);
 
 return array(
+	'Automattic\\Jetpack\\Autoloader\\AutoloadFileWriter' => array(
+		'version' => '6.0.1',
+		'path'    => $vendorDir . '/automattic/jetpack-autoloader/src/AutoloadFileWriter.php'
+	),
 	'Automattic\\Jetpack\\Autoloader\\AutoloadGenerator' => array(
 		'version' => '6.0.1',
 		'path'    => $vendorDir . '/automattic/jetpack-autoloader/src/AutoloadGenerator.php'
+	),
+	'Automattic\\Jetpack\\Autoloader\\AutoloadProcessor' => array(
+		'version' => '6.0.1',
+		'path'    => $vendorDir . '/automattic/jetpack-autoloader/src/AutoloadProcessor.php'
+	),
+	'Automattic\\Jetpack\\Autoloader\\CustomAutoloaderPlugin' => array(
+		'version' => '6.0.1',
+		'path'    => $vendorDir . '/automattic/jetpack-autoloader/src/CustomAutoloaderPlugin.php'
+	),
+	'Automattic\\Jetpack\\Autoloader\\ManifestGenerator' => array(
+		'version' => '6.0.1',
+		'path'    => $vendorDir . '/automattic/jetpack-autoloader/src/ManifestGenerator.php'
+	),
+	'enshrined\\svgSanitize\\ElementReference\\Resolver' => array(
+		'version' => '1.0.0.0',
+		'path'    => $vendorDir . '/enshrined/svg-sanitize/src/ElementReference/Resolver.php'
+	),
+	'enshrined\\svgSanitize\\ElementReference\\Subject' => array(
+		'version' => '1.0.0.0',
+		'path'    => $vendorDir . '/enshrined/svg-sanitize/src/ElementReference/Subject.php'
+	),
+	'enshrined\\svgSanitize\\ElementReference\\Usage' => array(
+		'version' => '1.0.0.0',
+		'path'    => $vendorDir . '/enshrined/svg-sanitize/src/ElementReference/Usage.php'
+	),
+	'enshrined\\svgSanitize\\Exceptions\\NestingException' => array(
+		'version' => '1.0.0.0',
+		'path'    => $vendorDir . '/enshrined/svg-sanitize/src/Exceptions/NestingException.php'
+	),
+	'enshrined\\svgSanitize\\Helper' => array(
+		'version' => '1.0.0.0',
+		'path'    => $vendorDir . '/enshrined/svg-sanitize/src/Helper.php'
+	),
+	'enshrined\\svgSanitize\\Sanitizer' => array(
+		'version' => '1.0.0.0',
+		'path'    => $vendorDir . '/enshrined/svg-sanitize/src/Sanitizer.php'
+	),
+	'enshrined\\svgSanitize\\data\\AllowedAttributes' => array(
+		'version' => '1.0.0.0',
+		'path'    => $vendorDir . '/enshrined/svg-sanitize/src/data/AllowedAttributes.php'
+	),
+	'enshrined\\svgSanitize\\data\\AllowedTags' => array(
+		'version' => '1.0.0.0',
+		'path'    => $vendorDir . '/enshrined/svg-sanitize/src/data/AllowedTags.php'
+	),
+	'enshrined\\svgSanitize\\data\\AttributeInterface' => array(
+		'version' => '1.0.0.0',
+		'path'    => $vendorDir . '/enshrined/svg-sanitize/src/data/AttributeInterface.php'
+	),
+	'enshrined\\svgSanitize\\data\\TagInterface' => array(
+		'version' => '1.0.0.0',
+		'path'    => $vendorDir . '/enshrined/svg-sanitize/src/data/TagInterface.php'
+	),
+	'enshrined\\svgSanitize\\data\\XPath' => array(
+		'version' => '1.0.0.0',
+		'path'    => $vendorDir . '/enshrined/svg-sanitize/src/data/XPath.php'
 	),
 );

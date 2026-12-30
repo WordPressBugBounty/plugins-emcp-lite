@@ -1,14 +1,14 @@
-=== EMCP Tools – MCP Plugin for WordPress: Powerful Page Builder Abilities & Modules ===
+=== EMCP Tools – MCP Server for Claude, ChatGPT & AI Agents: Build Pages, Undo Changes ===
 Contributors: mianshahzadraza
-Tags: mcp, mcp-server, wordpress-mcp, claude, elementor
+Tags: mcp, mcp-server, wordpress-mcp, claude, elementor-mcp
 Requires at least: 6.9
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.0.26
+Stable tag: 1.0.27
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-WordPress MCP server that lets Claude, ChatGPT or Cursor design Elementor and block editor pages, with brand kits, change history and undo.
+WordPress MCP server: connect Claude, ChatGPT or Cursor to design pages, edit content and manage media, with permissions, history and undo.
 
 == Description ==
 
@@ -276,6 +276,10 @@ Not every change. History shows which entries support undo. An undo can be refus
 5. MCP Log: every request from your connected clients.
 
 == Changelog ==
+
+= 1.0.27 =
+
+* Added: The EMCP Lite dashboard invites you to review the plugin on WordPress.org once, after successful tool calls more than three days apart.
 
 = 1.0.26 =
 

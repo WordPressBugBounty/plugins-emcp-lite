@@ -3,7 +3,7 @@
         'name' => 'msrbuilds/emcp-lite',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => '66f7dc4619c8ab4ee8cca11cbc803033882c7da4',
+        'reference' => '20c723e49be5aab594894c11be952b6d11affe15',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -31,7 +31,7 @@
         'msrbuilds/emcp-lite' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => '66f7dc4619c8ab4ee8cca11cbc803033882c7da4',
+            'reference' => '20c723e49be5aab594894c11be952b6d11affe15',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
